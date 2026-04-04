@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Amano.Tui</RootNamespace>
+    <AssemblyName>Amano.Tui</AssemblyName>
+    <Nullable>enable</Nullable>
+    <Optimize>true</Optimize>
+    <NoWarn>667</NoWarn>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Description>A high-quality F# terminal UI framework: framebuffer rendering, composable widgets, layout engine.</Description>
+    <Authors>Amano</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Core primitives — no dependencies -->
+    <Compile Include="Core/Color.fs" />
+    <Compile Include="Core/Style.fs" />
+    <Compile Include="Core/Cell.fs" />
+    <Compile Include="Core/Geometry.fs" />
+    <Compile Include="Core/Canvas.fs" />
+    <!-- ANSI rendering -->
+    <Compile Include="Rendering/Ansi.fs" />
+    <Compile Include="Rendering/Renderer.fs" />
+    <!-- Layout engine (Length + Widget type defined here) -->
+    <Compile Include="Layout/Layout.fs" />
+    <!-- Widgets -->
+    <Compile Include="Widgets/Span.fs" />     <!-- Span + Text -->
+    <Compile Include="Widgets/Border.fs" />   <!-- BorderGlyph + BorderStyle + Title + Block -->
+    <Compile Include="Widgets/Table.fs" />
+    <Compile Include="Widgets/Gauge.fs" />    <!-- Gauge + Sparkline -->
+    <Compile Include="Widgets/SelectList.fs" /> <!-- SelectList + Tabs -->
+    <Compile Include="Widgets/Tree.fs" />
+  </ItemGroup>
+</Project>
