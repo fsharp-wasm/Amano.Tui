@@ -8,10 +8,22 @@
     <Optimize>true</Optimize>
     <NoWarn>667</NoWarn>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <Description>A high-quality F# terminal UI framework: framebuffer rendering, composable widgets, layout engine.</Description>
-    <Authors>Amano</Authors>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <Description>A terminal UI library for F#: a framebuffer of styled cells, a layout engine, composable widgets, and a renderer to ANSI. For command-line tools that should look good.</Description>
+    <Version Condition="'$(Version)' == ''">0.1.0-preview</Version>
+    <Authors>The fsharp-wasm contributors</Authors>
+    <Copyright>Copyright 2026 The fsharp-wasm contributors</Copyright>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <PackageTags>fsharp;tui;terminal;cli;ansi;widgets;fsharp-wasm</PackageTags>
+    <RepositoryUrl>https://github.com/fsharp-wasm/amano.tui</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/fsharp-wasm/amano.tui</PackageProjectUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <NuGetAudit>false</NuGetAudit>
   </PropertyGroup>
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <None Include="../../LICENSE;../../NOTICE" Pack="true" PackagePath="/" />
+  </ItemGroup>
   <ItemGroup>
     <!-- Core primitives — no dependencies -->
     <Compile Include="Core/Color.fs" />

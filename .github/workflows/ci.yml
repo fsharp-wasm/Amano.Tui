@@ -1,0 +1,83 @@
+name: CI
+
+# Amano.Tui writes bytes for terminals, and terminals differ by operating system.  So every job runs on all three, and what a frame looks like is a file in the
+# repository (tests/golden) that has to match byte for byte on each of them.  What this pipeline does NOT show yet is written in the README, "Status".
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: build and test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build the library (warnings are errors)
+        run: dotnet build src/Amano.Tui -c Release -warnaserror
+
+      - name: Tests (ANSI, canvas, layout, renderer, widgets; golden frames)
+        run: dotnet run --project tests/Amano.Tui.Tests -c Release
+
+      # The same tests under other cultures and a non-UTF-8 default are in the test project; this is the example as a program: one frame, once plain.
+      - name: Example, one frame
+        shell: bash
+        run: |
+          mkdir -p out
+          dotnet run --project examples/Dashboard -c Release -- --plain > "out/frame-${RUNNER_OS}.txt"
+          diff -u tests/golden/dashboard.plain.txt "out/frame-${RUNNER_OS}.txt" || { echo "::error::the example's frame is not the golden frame on ${RUNNER_OS}"; exit 1; }
+
+      # What this machine says about its terminal (recorded on every system, to learn from: the output is redirected on a runner, so this is not a terminal test).
+      - name: Environment report
+        shell: bash
+        run: |
+          { echo "### Environment (${RUNNER_OS})"; echo '```'; dotnet run --project examples/Dashboard -c Release -- --plain --probe | sed -n '1,10p'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      # A real pseudo-terminal: stdout is a terminal, so the example takes the colour path.  Linux and macOS only; Windows (ConPTY) is not covered yet.
+      - name: Pseudo-terminal, colour path
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          dotnet build examples/Dashboard -c Release -v q
+          app="examples/Dashboard/bin/Release/net10.0/Dashboard.dll"
+          if [ "$RUNNER_OS" = macOS ]; then script -q out/pty.txt dotnet "$app"; else script -qec "dotnet $app" out/pty.txt; fi
+          grep -q $'\x1b\\[0;36m' out/pty.txt || { echo "::error::no colour sequence in the output on a terminal"; od -c out/pty.txt | head; exit 1; }
+          echo "colour on a pseudo-terminal: ok"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: frames-${{ runner.os }}
+          path: out/
+          if-no-files-found: ignore
+
+  package:
+    name: the package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Pack
+        run: dotnet pack src/Amano.Tui -c Release -o dist -p:Version=0.0.0-ci
+      - name: The package carries its licence, notice and readme
+        run: |
+          unzip -l dist/Amano.Tui.0.0.0-ci.nupkg | tee list.txt
+          for f in LICENSE NOTICE README.md; do grep -q " $f\$" list.txt || { echo "::error::$f is not in the package"; exit 1; }; done
+          unzip -p dist/Amano.Tui.0.0.0-ci.nupkg Amano.Tui.nuspec | grep -q '<license type="expression">Apache-2.0</license>' || { echo "::error::licence expression is not Apache-2.0"; exit 1; }

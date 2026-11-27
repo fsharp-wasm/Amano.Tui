@@ -19,12 +19,13 @@ type Canvas() =
     let cells = Dictionary<struct(int * int), Cell>()
     let mutable maxX = -1
     let mutable maxY = -1
+    let mutable clip : Rect voption = ValueNone
 
     // ──────────────────────────────────────────────── core read / write ───
 
     /// Write a cell at (x, y).  Higher Z-index wins; equal Z overwrites.
     member _.Set(x: int, y: int, cell: Cell) =
-        if x >= 0 && y >= 0 then
+        if x >= 0 && y >= 0 && (match clip with ValueNone -> true | ValueSome r -> Rect.contains (Point.make x y) r) then
             let key = struct(x, y)
             match cells.TryGetValue(key) with
             | true, existing when cell.Z < existing.Z -> ()
@@ -32,6 +33,13 @@ type Canvas() =
                 cells[key] <- cell
                 if x > maxX then maxX <- x
                 if y > maxY then maxY <- y
+
+    /// Run `draw` with every write limited to `rect` (and to the clip that is set already): what a widget is given is all it may touch.
+    member self.Clipped(rect: Rect, draw: Canvas -> unit) : unit =
+        let saved = clip
+        clip <- ValueSome (match saved with ValueNone -> rect | ValueSome outer -> Rect.clamp outer rect)
+        try draw self
+        finally clip <- saved
 
     /// Read the cell at (x, y); returns Cell.empty if not set.
     member _.Get(x: int, y: int) =

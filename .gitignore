@@ -235,3 +235,7 @@ Cargo.lock
 tests/React/Components.Copied.fs
 
 output/
+
+# Amano.Tui: build output of the example and the pipeline
+out/
+dist/

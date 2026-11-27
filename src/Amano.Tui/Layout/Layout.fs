@@ -107,6 +107,10 @@ module Layout =
 
     // ── high-level combinators ────────────────────────────────────────────────
 
+    /// A widget limited to the rectangle it is given: one that draws more than fits (a long text, a narrow slot) is cut at the edge and does not spill over its neighbour.
+    let clipped (w: Widget) : Widget =
+        fun canvas rect -> canvas.Clipped(rect, fun c -> w c rect)
+
     /// Pad a widget with whitespace on all four sides.
     let pad (p: Padding) (inner: Widget) : Widget =
         fun canvas rect ->
@@ -128,14 +132,14 @@ module Layout =
         fun canvas rect ->
             let lengths = items |> List.map snd
             let rects   = horizontal spacing lengths rect
-            List.iter2 (fun (w, _) r -> w canvas r) items rects
+            List.iter2 (fun (w, _) r -> clipped w canvas r) items rects
 
     /// Vertically stack widgets with fixed lengths and optional gap.
     let vStack (spacing: int) (items: (Widget * Length) list) : Widget =
         fun canvas rect ->
             let lengths = items |> List.map snd
             let rects   = vertical spacing lengths rect
-            List.iter2 (fun (w, _) r -> w canvas r) items rects
+            List.iter2 (fun (w, _) r -> clipped w canvas r) items rects
 
     /// Layer multiple widgets in the same rect (later renders on top / higher Z).
     let overlay (layers: Widget list) : Widget =
@@ -167,4 +171,4 @@ module Layout =
                             let colRect = colRects.[ci]
                             let cellRect = { X = colRect.X; Y = rowRect.Y
                                              W = colRect.W; H = rowRect.H }
-                            w canvas cellRect))
+                            clipped w canvas cellRect))

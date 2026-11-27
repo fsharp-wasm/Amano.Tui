@@ -1,0 +1,7 @@
+Amano.Tui (amano.tui)
+Copyright 2026 The fsharp-wasm contributors
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Provenance: the sources were written for the fsharp-wasm platform (https://github.com/fsharp-wasm) and are Apache-2.0 from the first commit of this repository.
+The library depends on FSharp.Core only; the test project uses Expecto (MIT) and FsCheck (BSD-3-Clause), which are not part of the package.
