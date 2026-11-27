@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The library as a program of the compiler's gate (fsharp-wasm: `bash tests/Dogfood/run.sh tui`): the same frame is drawn under .NET and as WebAssembly GC and the
+       checksums of its plain and its coloured text have to be the same.  Under .NET this is a console program that prints them; the compiler exports the
+       functions of Probe.fs (the base library comes in through the library's own project file). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Amano.Tui.Wasm</AssemblyName>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../examples/Dashboard/Frame.fs" Link="Frame.fs" />
+    <Compile Include="Probe.fs" />
+    <Compile Include="Main.fs" Condition="'$(FABLE_COMPILER_WASMGC)' != 'True'" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Amano.Tui/Amano.Tui.fsproj" />
+  </ItemGroup>
+</Project>

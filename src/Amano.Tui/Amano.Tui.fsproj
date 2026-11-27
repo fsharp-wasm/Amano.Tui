@@ -20,6 +20,14 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <NuGetAudit>false</NuGetAudit>
   </PropertyGroup>
+  <!-- Under fsharp-wasm the portable base library (the Dictionary and the list functions) comes first, from a sibling checkout of fsharp-wasm-core or from
+       $(FSHARP_WASM_CORE_DIR); under .NET nothing changes: the library needs FSharp.Core and nothing else. -->
+  <PropertyGroup Condition="'$(FABLE_COMPILER_WASMGC)' == 'True'">
+    <FSharpWasmCoreDir Condition="'$(FSHARP_WASM_CORE_DIR)' != ''">$(FSHARP_WASM_CORE_DIR)/FSharp.Wasm.Core</FSharpWasmCoreDir>
+    <FSharpWasmCoreDir Condition="'$(FSHARP_WASM_CORE_DIR)' == ''">$(MSBuildThisFileDirectory)../../../fsharp-wasm-core/FSharp.Wasm.Core</FSharpWasmCoreDir>
+    <FSharpWasmCoreOnly>Interop;Collections;Lists</FSharpWasmCoreOnly>
+  </PropertyGroup>
+  <Import Project="$(FSharpWasmCoreDir)/FSharp.Wasm.Core.props" Condition="'$(FABLE_COMPILER_WASMGC)' == 'True'" />
   <ItemGroup>
     <None Include="../../README.md" Pack="true" PackagePath="/" />
     <None Include="../../LICENSE;../../NOTICE" Pack="true" PackagePath="/" />

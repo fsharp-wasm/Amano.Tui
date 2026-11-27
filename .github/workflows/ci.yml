@@ -34,6 +34,10 @@ jobs:
       - name: Tests (ANSI, canvas, layout, renderer, widgets; golden frames)
         run: dotnet run --project tests/Amano.Tui.Tests -c Release
 
+      # The program of the compiler's gate (it draws the same frame as WebAssembly GC there): here it only has to build and print its numbers.
+      - name: The gate program under .NET
+        run: dotnet run --project tests/Amano.Tui.Wasm -c Release
+
       # The example as a program: one frame, plain.  `Renderer.print` ends every line with the operating system's newline (printfn), so the comparison is of the
       # lines; the number of CRs is recorded, since a program that writes a file from it will meet the difference.
       - name: Example, one frame

@@ -35,6 +35,7 @@ is that gate; this is what it covers and what it does not (2026-11-27):
 | A real terminal, colour path (Linux, macOS) | yes | the example runs under a pseudo-terminal (`script`) and its output is checked |
 | A real terminal on Windows (ConPTY, conhost, Windows Terminal) | **no** | virtual-terminal processing is not switched on by the library; not measured |
 | Wide characters (CJK, emoji), combining marks | **no** | a cell is one UTF-16 character; wide characters will break the columns |
+| The same frame as WebAssembly GC (compiled by [fsharp-wasm](https://github.com/fsharp-wasm/fsharp-wasm)) | yes | the compiler's gate draws the dashboard under .NET and as a wasm module and compares the checksums of the plain and the coloured text (`tests/Amano.Tui.Wasm`; same numbers, 2026-11-27) |
 | Input: keys, mouse, resize, raw mode | **not in the library** | it draws; reading the keyboard is the program's job |
 | Which colours a terminal supports (`COLORTERM`, `TERM`, `NO_COLOR`) | partly | the example decides (`examples/Dashboard/Program.fs`); the library does not detect it yet |
 
