@@ -34,13 +34,16 @@ jobs:
       - name: Tests (ANSI, canvas, layout, renderer, widgets; golden frames)
         run: dotnet run --project tests/Amano.Tui.Tests -c Release
 
-      # The same tests under other cultures and a non-UTF-8 default are in the test project; this is the example as a program: one frame, once plain.
+      # The example as a program: one frame, plain.  `Renderer.print` ends every line with the operating system's newline (printfn), so the comparison is of the
+      # lines; the number of CRs is recorded, since a program that writes a file from it will meet the difference.
       - name: Example, one frame
         shell: bash
         run: |
           mkdir -p out
           dotnet run --project examples/Dashboard -c Release -- --plain > "out/frame-${RUNNER_OS}.txt"
-          diff -u tests/golden/dashboard.plain.txt "out/frame-${RUNNER_OS}.txt" || { echo "::error::the example's frame is not the golden frame on ${RUNNER_OS}"; exit 1; }
+          echo "carriage returns in the output on ${RUNNER_OS}: $(tr -cd '\r' < "out/frame-${RUNNER_OS}.txt" | wc -c)"
+          tr -d '\r' < "out/frame-${RUNNER_OS}.txt" > out/frame-lf.txt
+          printf '\n' | cat tests/golden/dashboard.plain.txt - | diff -u - out/frame-lf.txt || { echo "::error::the example's frame is not the golden frame on ${RUNNER_OS}"; exit 1; }
 
       # What this machine says about its terminal (recorded on every system, to learn from: the output is redirected on a runner, so this is not a terminal test).
       - name: Environment report
